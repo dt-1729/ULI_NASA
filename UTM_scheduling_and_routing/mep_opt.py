@@ -356,7 +356,6 @@ class MIRSOptimizer:
             #         w, h = mirs.ca_cbf['width'][0], mirs.ca_cbf['height'][0]
             #         print(f'w:{w:.3f}\th:{h:.3f}')
 
-
             if self.optim_config['name'] == 'cbf_clf':
                 Tb, Vb, Ub, Fb, Fdot_b, tolb, delta_b = self.CBF_CLF_at_beta(
                     beta, Tb, Vb, weight_mat)

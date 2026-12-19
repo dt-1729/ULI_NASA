@@ -1,0 +1,685 @@
+{
+  "scenario_root": "/Users/dhananjaytiwari/Documents/NASA_ULI/ULI_NASA/UTM_scheduling_and_routing/scenarios_new/nwp10_na8",
+  "method": "cbf",
+  "stagewise_cost_coefficients": "[0.1, c1, 0.1]",
+  "completed": true,
+  "results": [
+    {
+      "scenario": "scenario_001_seed5153398",
+      "c1": 1e-05,
+      "temporal_constraint_violation": 0.03033609430397643,
+      "runtime": 6.330302953720093,
+      "solution_file": "scenario_001_seed5153398/c1_1e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_002_seed9171225",
+      "c1": 1e-05,
+      "temporal_constraint_violation": 0.04343837828976901,
+      "runtime": 2.3424911499023438,
+      "solution_file": "scenario_002_seed9171225/c1_1e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_003_seed6177912",
+      "c1": 1e-05,
+      "temporal_constraint_violation": 0.011419333716809647,
+      "runtime": 3.071969985961914,
+      "solution_file": "scenario_003_seed6177912/c1_1e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_004_seed8646902",
+      "c1": 1e-05,
+      "temporal_constraint_violation": 0.026011713985695614,
+      "runtime": 4.611144065856934,
+      "solution_file": "scenario_004_seed8646902/c1_1e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_005_seed4641714",
+      "c1": 1e-05,
+      "temporal_constraint_violation": 0.021763471088645434,
+      "runtime": 3.553759813308716,
+      "solution_file": "scenario_005_seed4641714/c1_1e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_006_seed2181429",
+      "c1": 1e-05,
+      "temporal_constraint_violation": 0.014230472458020216,
+      "runtime": 2.09001088142395,
+      "solution_file": "scenario_006_seed2181429/c1_1e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_007_seed1892590",
+      "c1": 1e-05,
+      "temporal_constraint_violation": 0.03173717925435906,
+      "runtime": 3.288883924484253,
+      "solution_file": "scenario_007_seed1892590/c1_1e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_008_seed8661274",
+      "c1": 1e-05,
+      "temporal_constraint_violation": 0.01652779830272475,
+      "runtime": 2.354931116104126,
+      "solution_file": "scenario_008_seed8661274/c1_1e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_009_seed2032084",
+      "c1": 1e-05,
+      "temporal_constraint_violation": 0.06783178554229513,
+      "runtime": 0.610936164855957,
+      "solution_file": "scenario_009_seed2032084/c1_1e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_010_seed7307519",
+      "c1": 1e-05,
+      "temporal_constraint_violation": 0.06278841547939709,
+      "runtime": 3.802091121673584,
+      "solution_file": "scenario_010_seed7307519/c1_1e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_001_seed5153398",
+      "c1": 1.778279410038923e-05,
+      "temporal_constraint_violation": 0.030290122432534344,
+      "runtime": 5.020732879638672,
+      "solution_file": "scenario_001_seed5153398/c1_1.77827941004e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_002_seed9171225",
+      "c1": 1.778279410038923e-05,
+      "temporal_constraint_violation": 0.04119047661491541,
+      "runtime": 1.9233789443969727,
+      "solution_file": "scenario_002_seed9171225/c1_1.77827941004e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_003_seed6177912",
+      "c1": 1.778279410038923e-05,
+      "temporal_constraint_violation": 0.010760584899395196,
+      "runtime": 2.363591194152832,
+      "solution_file": "scenario_003_seed6177912/c1_1.77827941004e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_004_seed8646902",
+      "c1": 1.778279410038923e-05,
+      "temporal_constraint_violation": 0.025755780331660066,
+      "runtime": 3.488128900527954,
+      "solution_file": "scenario_004_seed8646902/c1_1.77827941004e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_005_seed4641714",
+      "c1": 1.778279410038923e-05,
+      "temporal_constraint_violation": 0.021023610466193603,
+      "runtime": 3.0300331115722656,
+      "solution_file": "scenario_005_seed4641714/c1_1.77827941004e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_006_seed2181429",
+      "c1": 1.778279410038923e-05,
+      "temporal_constraint_violation": 0.014092372694595123,
+      "runtime": 2.1691031455993652,
+      "solution_file": "scenario_006_seed2181429/c1_1.77827941004e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_007_seed1892590",
+      "c1": 1.778279410038923e-05,
+      "temporal_constraint_violation": 0.03244106547358221,
+      "runtime": 2.593987226486206,
+      "solution_file": "scenario_007_seed1892590/c1_1.77827941004e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_008_seed8661274",
+      "c1": 1.778279410038923e-05,
+      "temporal_constraint_violation": 0.016106873940368388,
+      "runtime": 2.2615230083465576,
+      "solution_file": "scenario_008_seed8661274/c1_1.77827941004e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_009_seed2032084",
+      "c1": 1.778279410038923e-05,
+      "temporal_constraint_violation": 0.06733266491367033,
+      "runtime": 0.8001389503479004,
+      "solution_file": "scenario_009_seed2032084/c1_1.77827941004e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_010_seed7307519",
+      "c1": 1.778279410038923e-05,
+      "temporal_constraint_violation": 0.05663911473385469,
+      "runtime": 3.5704712867736816,
+      "solution_file": "scenario_010_seed7307519/c1_1.77827941004e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_001_seed5153398",
+      "c1": 3.1622776601683795e-05,
+      "temporal_constraint_violation": 0.030164720056903294,
+      "runtime": 5.189422130584717,
+      "solution_file": "scenario_001_seed5153398/c1_3.16227766017e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_002_seed9171225",
+      "c1": 3.1622776601683795e-05,
+      "temporal_constraint_violation": 0.039061920980270066,
+      "runtime": 2.2471868991851807,
+      "solution_file": "scenario_002_seed9171225/c1_3.16227766017e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_003_seed6177912",
+      "c1": 3.1622776601683795e-05,
+      "temporal_constraint_violation": 0.011272981223465832,
+      "runtime": 2.403480052947998,
+      "solution_file": "scenario_003_seed6177912/c1_3.16227766017e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_004_seed8646902",
+      "c1": 3.1622776601683795e-05,
+      "temporal_constraint_violation": 0.025410775601943957,
+      "runtime": 3.201011896133423,
+      "solution_file": "scenario_004_seed8646902/c1_3.16227766017e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_005_seed4641714",
+      "c1": 3.1622776601683795e-05,
+      "temporal_constraint_violation": 0.018495484366844894,
+      "runtime": 2.9757401943206787,
+      "solution_file": "scenario_005_seed4641714/c1_3.16227766017e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_006_seed2181429",
+      "c1": 3.1622776601683795e-05,
+      "temporal_constraint_violation": 0.013921063064182285,
+      "runtime": 1.9919312000274658,
+      "solution_file": "scenario_006_seed2181429/c1_3.16227766017e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_007_seed1892590",
+      "c1": 3.1622776601683795e-05,
+      "temporal_constraint_violation": 0.031301493468981756,
+      "runtime": 2.6888842582702637,
+      "solution_file": "scenario_007_seed1892590/c1_3.16227766017e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_008_seed8661274",
+      "c1": 3.1622776601683795e-05,
+      "temporal_constraint_violation": 0.015207001985985687,
+      "runtime": 2.5538439750671387,
+      "solution_file": "scenario_008_seed8661274/c1_3.16227766017e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_009_seed2032084",
+      "c1": 3.1622776601683795e-05,
+      "temporal_constraint_violation": 0.06732045369120195,
+      "runtime": 1.0002338886260986,
+      "solution_file": "scenario_009_seed2032084/c1_3.16227766017e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_010_seed7307519",
+      "c1": 3.1622776601683795e-05,
+      "temporal_constraint_violation": 0.05380105082133594,
+      "runtime": 3.5586702823638916,
+      "solution_file": "scenario_010_seed7307519/c1_3.16227766017e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_001_seed5153398",
+      "c1": 5.623413251903491e-05,
+      "temporal_constraint_violation": 0.029175586911573886,
+      "runtime": 4.130964994430542,
+      "solution_file": "scenario_001_seed5153398/c1_5.6234132519e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_002_seed9171225",
+      "c1": 5.623413251903491e-05,
+      "temporal_constraint_violation": 0.02875958332825026,
+      "runtime": 2.265423059463501,
+      "solution_file": "scenario_002_seed9171225/c1_5.6234132519e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_003_seed6177912",
+      "c1": 5.623413251903491e-05,
+      "temporal_constraint_violation": 0.008751193072748017,
+      "runtime": 2.4969699382781982,
+      "solution_file": "scenario_003_seed6177912/c1_5.6234132519e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_004_seed8646902",
+      "c1": 5.623413251903491e-05,
+      "temporal_constraint_violation": 0.02393582738087526,
+      "runtime": 3.354464054107666,
+      "solution_file": "scenario_004_seed8646902/c1_5.6234132519e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_005_seed4641714",
+      "c1": 5.623413251903491e-05,
+      "temporal_constraint_violation": 0.017225586457235795,
+      "runtime": 3.4481289386749268,
+      "solution_file": "scenario_005_seed4641714/c1_5.6234132519e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_006_seed2181429",
+      "c1": 5.623413251903491e-05,
+      "temporal_constraint_violation": 0.013487738631339436,
+      "runtime": 2.4209470748901367,
+      "solution_file": "scenario_006_seed2181429/c1_5.6234132519e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_007_seed1892590",
+      "c1": 5.623413251903491e-05,
+      "temporal_constraint_violation": 0.03155512249887322,
+      "runtime": 3.0203731060028076,
+      "solution_file": "scenario_007_seed1892590/c1_5.6234132519e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_008_seed8661274",
+      "c1": 5.623413251903491e-05,
+      "temporal_constraint_violation": 0.01301093275771359,
+      "runtime": 3.312566041946411,
+      "solution_file": "scenario_008_seed8661274/c1_5.6234132519e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_009_seed2032084",
+      "c1": 5.623413251903491e-05,
+      "temporal_constraint_violation": 0.0673676534553407,
+      "runtime": 1.163384199142456,
+      "solution_file": "scenario_009_seed2032084/c1_5.6234132519e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_010_seed7307519",
+      "c1": 5.623413251903491e-05,
+      "temporal_constraint_violation": 0.051568493326506086,
+      "runtime": 3.827813148498535,
+      "solution_file": "scenario_010_seed7307519/c1_5.6234132519e-05/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_001_seed5153398",
+      "c1": 0.0001,
+      "temporal_constraint_violation": 0.028913493605563625,
+      "runtime": 2.785892963409424,
+      "solution_file": "scenario_001_seed5153398/c1_0.0001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_002_seed9171225",
+      "c1": 0.0001,
+      "temporal_constraint_violation": 0.01993004178021021,
+      "runtime": 2.9350321292877197,
+      "solution_file": "scenario_002_seed9171225/c1_0.0001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_003_seed6177912",
+      "c1": 0.0001,
+      "temporal_constraint_violation": 0.007598660791573127,
+      "runtime": 2.8614730834960938,
+      "solution_file": "scenario_003_seed6177912/c1_0.0001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_004_seed8646902",
+      "c1": 0.0001,
+      "temporal_constraint_violation": 0.02304948634871929,
+      "runtime": 3.243281126022339,
+      "solution_file": "scenario_004_seed8646902/c1_0.0001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_005_seed4641714",
+      "c1": 0.0001,
+      "temporal_constraint_violation": 0.016836077089743075,
+      "runtime": 3.021130084991455,
+      "solution_file": "scenario_005_seed4641714/c1_0.0001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_006_seed2181429",
+      "c1": 0.0001,
+      "temporal_constraint_violation": 0.012728181493840385,
+      "runtime": 2.708932876586914,
+      "solution_file": "scenario_006_seed2181429/c1_0.0001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_007_seed1892590",
+      "c1": 0.0001,
+      "temporal_constraint_violation": 0.029282458354383336,
+      "runtime": 3.443979024887085,
+      "solution_file": "scenario_007_seed1892590/c1_0.0001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_008_seed8661274",
+      "c1": 0.0001,
+      "temporal_constraint_violation": 0.010824038170930797,
+      "runtime": 3.444930076599121,
+      "solution_file": "scenario_008_seed8661274/c1_0.0001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_009_seed2032084",
+      "c1": 0.0001,
+      "temporal_constraint_violation": 0.06755595527261025,
+      "runtime": 0.7889561653137207,
+      "solution_file": "scenario_009_seed2032084/c1_0.0001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_010_seed7307519",
+      "c1": 0.0001,
+      "temporal_constraint_violation": 0.05066606489765169,
+      "runtime": 3.85835599899292,
+      "solution_file": "scenario_010_seed7307519/c1_0.0001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_001_seed5153398",
+      "c1": 0.00017782794100389227,
+      "temporal_constraint_violation": 0.02691813567233175,
+      "runtime": 2.97989821434021,
+      "solution_file": "scenario_001_seed5153398/c1_0.000177827941004/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_002_seed9171225",
+      "c1": 0.00017782794100389227,
+      "temporal_constraint_violation": 0.013073656000165905,
+      "runtime": 2.5167407989501953,
+      "solution_file": "scenario_002_seed9171225/c1_0.000177827941004/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_003_seed6177912",
+      "c1": 0.00017782794100389227,
+      "temporal_constraint_violation": 0.006556926365395512,
+      "runtime": 3.026076316833496,
+      "solution_file": "scenario_003_seed6177912/c1_0.000177827941004/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_004_seed8646902",
+      "c1": 0.00017782794100389227,
+      "temporal_constraint_violation": 0.021070245037578268,
+      "runtime": 4.320139169692993,
+      "solution_file": "scenario_004_seed8646902/c1_0.000177827941004/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_005_seed4641714",
+      "c1": 0.00017782794100389227,
+      "temporal_constraint_violation": 0.015270592247929985,
+      "runtime": 3.418529987335205,
+      "solution_file": "scenario_005_seed4641714/c1_0.000177827941004/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_006_seed2181429",
+      "c1": 0.00017782794100389227,
+      "temporal_constraint_violation": 0.012090978173627172,
+      "runtime": 2.6245150566101074,
+      "solution_file": "scenario_006_seed2181429/c1_0.000177827941004/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_007_seed1892590",
+      "c1": 0.00017782794100389227,
+      "temporal_constraint_violation": 0.024479488978808868,
+      "runtime": 3.2158939838409424,
+      "solution_file": "scenario_007_seed1892590/c1_0.000177827941004/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_008_seed8661274",
+      "c1": 0.00017782794100389227,
+      "temporal_constraint_violation": 0.00719463789422638,
+      "runtime": 3.357839822769165,
+      "solution_file": "scenario_008_seed8661274/c1_0.000177827941004/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_009_seed2032084",
+      "c1": 0.00017782794100389227,
+      "temporal_constraint_violation": 0.06573769983860445,
+      "runtime": 1.1785647869110107,
+      "solution_file": "scenario_009_seed2032084/c1_0.000177827941004/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_010_seed7307519",
+      "c1": 0.00017782794100389227,
+      "temporal_constraint_violation": 0.03748582802556399,
+      "runtime": 5.75316596031189,
+      "solution_file": "scenario_010_seed7307519/c1_0.000177827941004/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_001_seed5153398",
+      "c1": 0.00031622776601683794,
+      "temporal_constraint_violation": 0.02060259681219473,
+      "runtime": 5.850209951400757,
+      "solution_file": "scenario_001_seed5153398/c1_0.000316227766017/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_002_seed9171225",
+      "c1": 0.00031622776601683794,
+      "temporal_constraint_violation": 0.0038241882164755012,
+      "runtime": 6.076975107192993,
+      "solution_file": "scenario_002_seed9171225/c1_0.000316227766017/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_003_seed6177912",
+      "c1": 0.00031622776601683794,
+      "temporal_constraint_violation": 0.0064263150941170424,
+      "runtime": 5.2558839321136475,
+      "solution_file": "scenario_003_seed6177912/c1_0.000316227766017/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_004_seed8646902",
+      "c1": 0.00031622776601683794,
+      "temporal_constraint_violation": 0.016660300413408144,
+      "runtime": 6.671260356903076,
+      "solution_file": "scenario_004_seed8646902/c1_0.000316227766017/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_005_seed4641714",
+      "c1": 0.00031622776601683794,
+      "temporal_constraint_violation": 0.009714636448394853,
+      "runtime": 6.6547629833221436,
+      "solution_file": "scenario_005_seed4641714/c1_0.000316227766017/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_006_seed2181429",
+      "c1": 0.00031622776601683794,
+      "temporal_constraint_violation": 0.011553362300501472,
+      "runtime": 5.483324766159058,
+      "solution_file": "scenario_006_seed2181429/c1_0.000316227766017/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_007_seed1892590",
+      "c1": 0.00031622776601683794,
+      "temporal_constraint_violation": 0.01801907670363828,
+      "runtime": 3.132295846939087,
+      "solution_file": "scenario_007_seed1892590/c1_0.000316227766017/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_008_seed8661274",
+      "c1": 0.00031622776601683794,
+      "temporal_constraint_violation": 0.0012850597923733044,
+      "runtime": 2.56691575050354,
+      "solution_file": "scenario_008_seed8661274/c1_0.000316227766017/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_009_seed2032084",
+      "c1": 0.00031622776601683794,
+      "temporal_constraint_violation": 0.062213281195614756,
+      "runtime": 1.309852123260498,
+      "solution_file": "scenario_009_seed2032084/c1_0.000316227766017/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_010_seed7307519",
+      "c1": 0.00031622776601683794,
+      "temporal_constraint_violation": 0.029175224915794114,
+      "runtime": 4.828801870346069,
+      "solution_file": "scenario_010_seed7307519/c1_0.000316227766017/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_001_seed5153398",
+      "c1": 0.0005623413251903491,
+      "temporal_constraint_violation": 0.014323955655682773,
+      "runtime": 5.833276987075806,
+      "solution_file": "scenario_001_seed5153398/c1_0.00056234132519/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_002_seed9171225",
+      "c1": 0.0005623413251903491,
+      "temporal_constraint_violation": 0.0027495736160796265,
+      "runtime": 7.306282997131348,
+      "solution_file": "scenario_002_seed9171225/c1_0.00056234132519/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_003_seed6177912",
+      "c1": 0.0005623413251903491,
+      "temporal_constraint_violation": 0.005981831357351455,
+      "runtime": 3.2089529037475586,
+      "solution_file": "scenario_003_seed6177912/c1_0.00056234132519/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_004_seed8646902",
+      "c1": 0.0005623413251903491,
+      "temporal_constraint_violation": 0.012408861608607765,
+      "runtime": 3.4131131172180176,
+      "solution_file": "scenario_004_seed8646902/c1_0.00056234132519/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_005_seed4641714",
+      "c1": 0.0005623413251903491,
+      "temporal_constraint_violation": 0.004001555931872767,
+      "runtime": 5.019539833068848,
+      "solution_file": "scenario_005_seed4641714/c1_0.00056234132519/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_006_seed2181429",
+      "c1": 0.0005623413251903491,
+      "temporal_constraint_violation": 0.009621893505778387,
+      "runtime": 10.255794286727905,
+      "solution_file": "scenario_006_seed2181429/c1_0.00056234132519/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_007_seed1892590",
+      "c1": 0.0005623413251903491,
+      "temporal_constraint_violation": 0.010371442362902989,
+      "runtime": 4.597224950790405,
+      "solution_file": "scenario_007_seed1892590/c1_0.00056234132519/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_008_seed8661274",
+      "c1": 0.0005623413251903491,
+      "temporal_constraint_violation": 0.001329793526781396,
+      "runtime": 6.341867923736572,
+      "solution_file": "scenario_008_seed8661274/c1_0.00056234132519/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_009_seed2032084",
+      "c1": 0.0005623413251903491,
+      "temporal_constraint_violation": 0.05938729892227839,
+      "runtime": 1.7375941276550293,
+      "solution_file": "scenario_009_seed2032084/c1_0.00056234132519/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_010_seed7307519",
+      "c1": 0.0005623413251903491,
+      "temporal_constraint_violation": 0.010417308498421516,
+      "runtime": 6.077157974243164,
+      "solution_file": "scenario_010_seed7307519/c1_0.00056234132519/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_001_seed5153398",
+      "c1": 0.001,
+      "temporal_constraint_violation": 0.005441283182269444,
+      "runtime": 10.938098907470703,
+      "solution_file": "scenario_001_seed5153398/c1_0.001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_002_seed9171225",
+      "c1": 0.001,
+      "temporal_constraint_violation": 0.0023149627359570703,
+      "runtime": 7.879354000091553,
+      "solution_file": "scenario_002_seed9171225/c1_0.001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_003_seed6177912",
+      "c1": 0.001,
+      "temporal_constraint_violation": 0.005243002795464781,
+      "runtime": 4.45350193977356,
+      "solution_file": "scenario_003_seed6177912/c1_0.001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_004_seed8646902",
+      "c1": 0.001,
+      "temporal_constraint_violation": 0.010778245330509246,
+      "runtime": 4.406630277633667,
+      "solution_file": "scenario_004_seed8646902/c1_0.001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_005_seed4641714",
+      "c1": 0.001,
+      "temporal_constraint_violation": 0.002269832695486225,
+      "runtime": 4.282090902328491,
+      "solution_file": "scenario_005_seed4641714/c1_0.001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_006_seed2181429",
+      "c1": 0.001,
+      "temporal_constraint_violation": 0.00936616135183373,
+      "runtime": 65.21306705474854,
+      "solution_file": "scenario_006_seed2181429/c1_0.001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_007_seed1892590",
+      "c1": 0.001,
+      "temporal_constraint_violation": 0.003798431075231805,
+      "runtime": 4.808130979537964,
+      "solution_file": "scenario_007_seed1892590/c1_0.001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_008_seed8661274",
+      "c1": 0.001,
+      "temporal_constraint_violation": 0.001077673451972181,
+      "runtime": 11.754626989364624,
+      "solution_file": "scenario_008_seed8661274/c1_0.001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_009_seed2032084",
+      "c1": 0.001,
+      "temporal_constraint_violation": 0.05155752802580275,
+      "runtime": 2.6693708896636963,
+      "solution_file": "scenario_009_seed2032084/c1_0.001/solution_cbf.pkl"
+    },
+    {
+      "scenario": "scenario_010_seed7307519",
+      "c1": 0.001,
+      "temporal_constraint_violation": 0.004486380085093469,
+      "runtime": 31.76004409790039,
+      "solution_file": "scenario_010_seed7307519/c1_0.001/solution_cbf.pkl"
+    }
+  ],
+  "mean_temporal_constraint_violation": [
+    {
+      "c1": 1e-05,
+      "mean": 0.03260846424216923,
+      "scenario_count": 10
+    },
+    {
+      "c1": 1.778279410038923e-05,
+      "mean": 0.031563266650076936,
+      "scenario_count": 10
+    },
+    {
+      "c1": 3.1622776601683795e-05,
+      "mean": 0.030595694526111567,
+      "scenario_count": 10
+    },
+    {
+      "c1": 5.623413251903491e-05,
+      "mean": 0.028483771782045624,
+      "scenario_count": 10
+    },
+    {
+      "c1": 0.0001,
+      "mean": 0.02673844578052258,
+      "scenario_count": 10
+    },
+    {
+      "c1": 0.00017782794100389227,
+      "mean": 0.02298781882342323,
+      "scenario_count": 10
+    },
+    {
+      "c1": 0.00031622776601683794,
+      "mean": 0.01794740418925122,
+      "scenario_count": 10
+    },
+    {
+      "c1": 0.0005623413251903491,
+      "mean": 0.013059351498575709,
+      "scenario_count": 10
+    },
+    {
+      "c1": 0.001,
+      "mean": 0.00963335007296207,
+      "scenario_count": 10
+    }
+  ]
+}

@@ -1083,7 +1083,7 @@ def plot_agent_route_schedule_table(
     max_stops = max((len(route) for route in routes), default=0)
     max_stops = max(max_stops, 1)
     fig, ax = plt.subplots(
-        figsize=(max(5, 1.0 * max_stops + 2), max(1, 0.30 * n_agents + 2))
+        figsize=(max(5, 1.4 * max_stops + 2), max(1, 0.35 * n_agents + 2))
     )
 
     for agent_id, route in enumerate(routes):

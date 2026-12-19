@@ -86,38 +86,11 @@ class flpoAgent():
         self.n_paths = n_paths
         pass
 
-
-    def returnStageWiseCost(self, sched, distMat, gamma, coeff):
-        K = self.stageHorizon
-        Xi_flip = [0]*K
-        dt_w2w = np.tile(sched, (self.n_wp, 1)) - np.tile(sched.reshape(-1,1), (1, self.n_wp))
-        dt_w2d = (np.array([sched[self.d]]) - sched).reshape(-1,1)
-        dt_n2w = sched - np.array([sched[self.s]])
-
-        dt_w2w[distMat==self.INF] = self.INF
-        dt_w2d[distMat[:,self.d]==self.INF] = self.INF
-        dt_n2w[distMat[self.s,:]==self.INF] = self.INF
-
-        for i in range(K):
-            if i == 0: # penultimate stage to destination
-                Xi_flip[i] = dt_w2d + self.speedConsPenalty(
-                    dt_w2d-self.t_process.reshape(-1,1), distMat[:,self.d].reshape(-1,1), gamma, coeff)
-                Xi_flip[i][self.d,:] = 0.0
-            elif i>0 and i<self.stageHorizon-1: # internal stages
-                Xi_flip[i] = dt_w2w + self.speedConsPenalty(
-                    dt_w2w-self.t_process.reshape(-1,1), distMat, gamma, coeff)
-                Xi_flip[i][self.d,self.d] = 0.0
-            elif i == self.stageHorizon-1: # starting stage to 1st stage
-                Xi_flip[i] = np.expand_dims(
-                    sched[self.s] + dt_n2w + self.speedConsPenalty(
-                        dt_n2w-self.t_process[self.s], distMat[self.s,:], gamma, coeff), axis=0)
-        return Xi_flip[::-1]
-
-
     def returnStageWiseCost_v1(self, sched, speed, distMat):
         K = self.stageHorizon
         Xi_flip = [0]*K
         c0, c1, c2 = self.stagewise_cost_coeffs
+        # print("cost coeffs:", c0, c1, c2)
         dt_w2w = np.tile(sched, (self.n_wp, 1)) - np.tile(sched.reshape(-1,1), (1, self.n_wp))
         dt_w2d = (np.array([sched[self.d]]) - sched).reshape(-1,1) 
         dt_n2w = sched - np.array([sched[self.s]])
@@ -231,18 +204,6 @@ class flpoAgent():
         finalCost = np.sum(Value_flip[K-1])
         return Lambda_flip[::-1], Value_flip[::-1], finalCost, tf-t0, p_flip[::-1]
 
-
-    def getFreeEnergy_s(self, sched, distMat, beta, gamma, coeff):
-        Xi = self.returnStageWiseCost(sched, distMat, gamma, coeff)
-        _, _, freeEnergy_s, _, _ = self.backPropDP(Xi, beta, returnPb=False)
-        self.freeEnergy_s = freeEnergy_s
-        return freeEnergy_s
-
-    def getPathAssociations(self, sched, dist_mat, beta, gamma, coeff):
-        Xi = self.returnStageWiseCost(sched=sched, distMat=dist_mat, gamma=gamma, coeff=coeff)
-        _, _, _, _, Pb = self.backPropDP(Xi_s=Xi, beta=beta, returnPb=True)
-        return Pb
-
     def getFreeEnergy_s_v1(self, sched, speed, distMat, beta):
         Xi = self.returnStageWiseCost_v1(sched=sched, speed=speed, distMat=distMat)
         _, _, freeEnergy_s, _, _ = self.backPropDP(Xi_s=Xi, beta=beta, returnPb=False)
@@ -311,7 +272,6 @@ class flpoAgent():
         speeds = []
         m_prev = self.s
         dist = 0
-        # Pb = self.getPathAssociations(sched=sched, dist_mat=dist_mat, beta=beta, gamma=gamma, coeff=coeff)
         for i,p in enumerate(Pb):
             if i==0:
                 m = int(np.argmax(p[0,:]))

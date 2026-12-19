@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import pickle
 import time
 from pathlib import Path
@@ -27,6 +28,14 @@ from scenario_io import (
 )
 
 DEFAULT_SCENARIO_ROOT = Path("local_scenarios")
+PATH_REFORMULATION_COEFFICIENTS = (
+    (0.1, 0.001, 0.1),
+    # (0.1, 0.5, 0.1),
+    # (0.1, 1.0, 0.1),
+    # (0.1, 5.0, 0.1),
+    # (0.1, 10.0, 0.1),
+)
+PATH_REFORMULATION_METHODS = ("cbf", "mep_cbf_pruned", "slsqp", "cbf_static", "slsqp_static", "gurobi")
 
 
 def reconstruct_mirs_from_scenario(scenario_data: Dict[str, Any]) -> MIRS.MIRS:
@@ -92,6 +101,8 @@ def _base_solution_data(
         payload["T_array"] = T_array
     if V_array is not None:
         payload["V_array"] = V_array
+    if "source_scenario_dir" in scenario_data:
+        payload["source_scenario_dir"] = scenario_data["source_scenario_dir"]
     if method in {"cbf", "mep_cbf_pruned", "slsqp", "cbf_static", "slsqp_static"}:
         payload["cbf_mode"] = scenario_data["mirs_constructor_kwargs"]["ca_cbf"]
 
@@ -466,6 +477,65 @@ def solve_all_scenarios(
     return solved_paths
 
 
+def eval_path_reformulation(
+    scenario_dir: Path,
+    methods: List[str],
+    anneal_print: bool = False,
+    time_limit: float = 3600.0,
+    optimizer_config_source: str = "scenario",
+    prune_mode: bool | None = None,
+) -> Path:
+    scenario_dir = scenario_dir.resolve()
+    load_scenario_data(scenario_dir)
+    output_dir = scenario_dir / "eval_path_reformulation"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    summary_path = output_dir / "comparison_summary.json"
+    summary: Dict[str, Any] = {
+        "scenario_dir": str(scenario_dir),
+        "completed": False,
+        "results": [],
+    }
+
+    def save_summary() -> None:
+        with open(summary_path, "w", encoding="utf-8") as f:
+            json.dump(summary, f, indent=2)
+
+    save_summary()
+    for coefficients in PATH_REFORMULATION_COEFFICIENTS:
+        coeff_dir = output_dir / f"c1_{coefficients[1]:g}"
+        coeff_dir.mkdir(parents=True, exist_ok=True)
+        for method in methods:
+            scenario_data = load_scenario_data(scenario_dir)
+            scenario_data["mirs_constructor_kwargs"]["stagewiseCostCoeffs"] = np.array(coefficients, dtype=float)
+            scenario_data["source_scenario_dir"] = str(scenario_dir)
+            print(f"[{_method_display_name(method)}] Evaluating coefficients {coefficients}")
+            result = solve_scenario_by_method(
+                coeff_dir,
+                scenario_data,
+                method,
+                anneal_print=anneal_print,
+                time_limit=time_limit,
+                optimizer_config_source=optimizer_config_source,
+                prune_mode=prune_mode,
+            )
+            solution_path = coeff_dir / output_filename_for_method(method)
+            summary["results"].append({
+                "method": method,
+                "stagewise_cost_coeffs": list(coefficients),
+                "solution_file": str(solution_path.relative_to(output_dir)),
+                "cost": float(result["cost"]),
+                "runtime": float(result["runtime"]),
+                "agent_routes": [[int(wp) for wp in route] for route in result["agent_routes"]],
+                "agent_schedules": [[float(t) for t in schedule] for schedule in result["agent_schedules"]],
+            })
+            save_summary()
+            print(f"Saved solution: {solution_path}")
+
+    summary["completed"] = True
+    save_summary()
+    return summary_path
+
+
 def plot_scenario_solution(scenario_dir: Path, method: str, solution_data: Dict[str, Any]) -> None:
     wp_locs = np.asarray(solution_data["wp_xy"])
     mask = np.asarray(solution_data["mask"])
@@ -497,7 +567,7 @@ def plot_scenario_solution(scenario_dir: Path, method: str, solution_data: Dict[
 
     network_path = scenario_dir / f"network_plot_{method}.png"
     visualize.plotNetwork(
-        figuresize=(14, 12),
+        figuresize=(18, 16),
         wp_xy=wp_locs,
         mask=mask,
         dist_mat=dist_mat,
@@ -587,7 +657,12 @@ def plot_scenario_solution(scenario_dir: Path, method: str, solution_data: Dict[
         print(f"Saved beta-sweep path probability plots to folder: {path_prob_dir}")
 
         # gradient of F_beta at the terminal beta_max w.r.t. every existing edge length l_ij
-        scenario_data = load_scenario_data(scenario_dir)
+        source_dir = Path(solution_data.get("source_scenario_dir", scenario_dir))
+        scenario_data = load_scenario_data(source_dir)
+        if "stagewise_cost_coeffs" in solution_data:
+            scenario_data["mirs_constructor_kwargs"]["stagewiseCostCoeffs"] = np.asarray(
+                solution_data["stagewise_cost_coeffs"], dtype=float
+            )
         mirs = reconstruct_mirs_from_scenario(scenario_data)
         beta_max = solution_data["b_arr"][-1]
         grad_mat = mirs.edgeGradientMatrix_l(
@@ -726,9 +801,9 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "mode",
-        choices=("solve", "plot", "compare", "anim"),
+        choices=("solve", "plot", "compare", "anim", "eval_path_reformulation"),
         default="solve",
-        help="Execution mode. 'solve' computes a solution; 'plot' renders saved solution plots; 'anim' creates route animations; 'compare' saves comparison plots.",
+        help="Execution mode: solve, plot, anim, compare, or eval_path_reformulation.",
     )
     parser.add_argument(
         "--scenario-root",
@@ -769,6 +844,24 @@ def parse_args() -> argparse.Namespace:
         default=(16.0, 3.0),
         metavar=("WIDTH", "HEIGHT"),
         help="Width and height in inches for each metric subplot. Default: 16 3.",
+    )
+    parser.add_argument(
+        "--n_beta_compare",
+        type=int,
+        default=3,
+        metavar="N",
+        help=(
+            "Number of evenly spaced beta stages in the runtime comparison. "
+            "Default: 3 (first, middle and last)."
+        ),
+    )
+    parser.add_argument(
+        "--beta-figsize",
+        nargs=2,
+        type=float,
+        default=None,
+        metavar=("WIDTH", "HEIGHT"),
+        help="Total beta-runtime comparison figure size in inches; default scales with panel count.",
     )
     parser.add_argument(
         "--time-limit",
@@ -821,6 +914,10 @@ def parse_args() -> argparse.Namespace:
         ),
     )
     args = parser.parse_args()
+    if args.n_beta_compare < 1:
+        parser.error("--n_beta_compare must be a positive integer")
+    if args.beta_figsize is not None and any(not np.isfinite(value) or value <= 0 for value in args.beta_figsize):
+        parser.error("--beta-figsize dimensions must be positive finite numbers")
     if args.methods is not None:
         args.methods = [method.lower() for method in args.methods]
         invalid_methods = [
@@ -834,6 +931,18 @@ def parse_args() -> argparse.Namespace:
             )
         if "all" in args.methods and args.methods != ["all"]:
             parser.error("'all' must be used by itself with --methods")
+    if args.mode == "eval_path_reformulation":
+        if args.scenario_path is None:
+            parser.error("eval_path_reformulation requires --scenario-path")
+        if args.methods is not None:
+            invalid_methods = [method for method in args.methods if method not in PATH_REFORMULATION_METHODS]
+            if invalid_methods:
+                parser.error(
+                    "eval_path_reformulation supports only: "
+                    + ", ".join(PATH_REFORMULATION_METHODS)
+                )
+            if len(set(args.methods)) != len(args.methods):
+                parser.error("eval_path_reformulation methods must not be repeated")
     return args
 
 
@@ -845,6 +954,18 @@ def main() -> None:
         else args.methods
     )
     method = selected_methods[0] if selected_methods else "cbf"
+
+    if args.mode == "eval_path_reformulation":
+        summary_path = eval_path_reformulation(
+            args.scenario_path,
+            selected_methods or [method],
+            anneal_print=args.anneal_print,
+            time_limit=args.time_limit,
+            optimizer_config_source=args.optimizer_config_source,
+            prune_mode=args.prune_mode,
+        )
+        print(f"Saved path reformulation comparison: {summary_path}")
+        return
 
     if args.mode == "solve":
         solve_methods = selected_methods or [method]
@@ -900,6 +1021,8 @@ def main() -> None:
             save_path=args.scenario_root / "comparison_metric_plots" / "method_comparison_metrics.png",
             plot_metrics=args.metrics,
             metric_figsize=tuple(args.metric_figsize),
+            n_beta_compare=args.n_beta_compare,
+            beta_figsize=tuple(args.beta_figsize) if args.beta_figsize is not None else None,
         )
         method_names = [_method_display_name(selected_method) for selected_method in methods]
         print(f"Saved cross-method comparison plot for {method_names}: {comparison_path}")

@@ -25,15 +25,25 @@ from scenario_io import (
 
 
 COMPARISON_METRICS = (
-    "makespan",
-    "pct_cost_reduction",
+    # "makespan",
+    # "pct_cost_reduction",
     "normalized_mean_cost_performance",
     "runtime",
-    "conflict_rate",
+    # "conflict_rate",
     "mean_conflict_deficit",
     "temporal_constraint_violation",
 )
 BETA_RUNTIME_METHODS = ("cbf", "mep_cbf_pruned", "slsqp")
+BETA_RUNTIME_COLORS = {
+    "cbf": "tab:blue",
+    "mep_cbf_pruned": "tab:orange",
+    "slsqp": "tab:green",
+}
+BETA_RUNTIME_MARKERS = {
+    "cbf": "o",
+    "mep_cbf_pruned": "s",
+    "slsqp": "^",
+}
 
 
 def _scenario_problem_size(scenario_data: Dict[str, Any]) -> float:
@@ -254,8 +264,11 @@ def _beta_runtime_summary(
     grouped_records: Dict[tuple[str, int, int], List[tuple[Path, Dict[str, Any], Dict[str, Dict[str, Any]]]]],
     group_keys: List[tuple[str, int, int]],
     methods: List[str],
+    n_beta_compare: int = 3,
 ) -> Dict[str, Any] | None:
-    """Aggregate elapsed time at common first, middle and last scheduled betas."""
+    """Aggregate elapsed times at evenly spaced stages of a common beta schedule."""
+    if not isinstance(n_beta_compare, int) or isinstance(n_beta_compare, bool) or n_beta_compare < 1:
+        raise ValueError("n_beta_compare must be a positive integer")
     beta_methods = [method for method in BETA_RUNTIME_METHODS if method in methods]
     reference_betas = None
     valid_records = []
@@ -274,7 +287,7 @@ def _beta_runtime_summary(
                 times = np.asarray(solution["compute_time_per_beta"], dtype=float)
                 if (
                     betas.ndim != 1
-                    or betas.size < 3
+                    or betas.size == 0
                     or not np.all(np.isfinite(betas))
                     or np.any(betas <= 0)
                     or np.any(np.diff(betas) <= 0)
@@ -284,8 +297,19 @@ def _beta_runtime_summary(
                     or np.any(times < 0)
                 ):
                     raise ValueError(f"Invalid beta schedule or timing data in {scenario_dir} ({method})")
-                indices = (0, (len(betas) - 1) // 2, len(betas) - 1)
-                selected_betas = betas[list(indices)]
+                if n_beta_compare > len(betas):
+                    if reference_betas is None:
+                        raise ValueError(
+                            f"n_beta_compare={n_beta_compare} exceeds the {len(betas)} "
+                            f"scheduled beta values in {scenario_dir} ({method})"
+                        )
+                    incompatible_count += 1
+                    continue
+                if n_beta_compare == 1:
+                    indices = np.array([(len(betas) - 1) // 2])
+                else:
+                    indices = np.linspace(0, len(betas) - 1, n_beta_compare, dtype=int)
+                selected_betas = betas[indices]
                 if reference_betas is None:
                     reference_betas = selected_betas
                 elif not np.allclose(selected_betas, reference_betas, rtol=1e-8, atol=0):
@@ -297,16 +321,16 @@ def _beta_runtime_summary(
         warnings.warn(f"{missing_count} solution(s) have no per-beta timing data and were excluded.")
     if incompatible_count:
         warnings.warn(
-            f"{incompatible_count} solution(s) have incompatible first/middle/last beta values "
+            f"{incompatible_count} solution(s) have incompatible selected beta values "
             "and were excluded from the beta-runtime comparison."
         )
     if reference_betas is None:
         if beta_methods:
-            warnings.warn("No per-beta timing data available; beta-runtime comparison plot was not created.")
+            warnings.warn("No per-beta timing data available; beta-runtime plot was not created.")
         return None
 
     samples = {
-        method: [[[] for _ in group_keys] for _ in range(3)]
+        method: [[[] for _ in group_keys] for _ in reference_betas]
         for method in beta_methods
     }
     for group_index, method, indices, times in valid_records:
@@ -323,7 +347,7 @@ def _beta_runtime_summary(
         for per_group in samples[method]
         for values in per_group
     ):
-        warnings.warn("No selected beta-stage timings available; beta-runtime comparison plot was not created.")
+        warnings.warn("No selected beta-stage timings available; beta-runtime plot was not created.")
         return None
 
     return {
@@ -348,28 +372,130 @@ def _plot_beta_runtime_comparison(
     output_path: Path,
     method_colors: Dict[str, str],
     method_markers: Dict[str, str],
+    figsize: tuple[float, float] | None = None,
+    methods: List[str] | None = None,
 ) -> None:
-    fig, axes = plt.subplots(1, 3, figsize=(18, 5), sharex=True)
+    n_betas = len(summary["beta_values"])
+    if figsize is None:
+        figsize = (9.0, 3.5 * n_betas + 0.6)
+    fig, axes_grid = plt.subplots(
+        n_betas, 1, figsize=figsize, sharex=True, squeeze=False
+    )
+    axes = axes_grid[:, 0]
+    baseline_data = summary["methods"].get("mep_cbf_pruned")
+    methods_to_plot = list(summary["methods"]) if methods is None else methods
     for beta_index, (axis, beta) in enumerate(zip(axes, summary["beta_values"])):
-        for method, beta_data in summary["methods"].items():
+        for method in methods_to_plot:
+            if method not in summary["methods"]:
+                continue
+            beta_data = summary["methods"][method]
+            mean_values = beta_data[beta_index]["mean"]
+            if baseline_data is not None:
+                baseline_values = baseline_data[beta_index]["mean"]
+                mean_values = [
+                    value / baseline
+                    if value is not None
+                    and baseline is not None
+                    and np.isfinite(value)
+                    and np.isfinite(baseline)
+                    and baseline > 0
+                    else np.nan
+                    for value, baseline in zip(mean_values, baseline_values)
+                ]
             axis.plot(
                 x_values,
-                beta_data[beta_index]["mean"],
+                mean_values,
                 marker=method_markers[method],
+                markersize=13,
                 color=method_colors[method],
                 linestyle="--" if method == "slsqp" else "-",
+                linewidth=3.0,
                 label=METHOD_LABELS[method],
             )
         axis.set_xscale("log")
-        axis.set_title(rf"$\beta = {beta:.3g}$")
-        axis.set_xlabel("Problem Size")
+        axis.text(
+            0.02, 0.95, rf"$\beta = {beta:.2e}$",
+            transform=axis.transAxes, ha="left", va="top", fontsize=20,
+            bbox=dict(facecolor="white", edgecolor="none", alpha=0.8, pad=2),
+        )
+        axis.tick_params(axis="both", which="major", labelsize=25, pad=3)
+        axis.tick_params(axis="both", which="minor", labelsize=25, pad=2)
         axis.grid(True, linestyle="--", alpha=0.4)
-    axes[0].set_ylabel("Mean per-beta elapsed time (s)")
+    fig.supylabel(
+        "Relative per-beta elapsed time (MEP-CBF-P = 1)"
+        if baseline_data is not None
+        else "Mean per-beta elapsed time (s)",
+        fontsize=25,
+        x=0.09,
+    )
+    axes[-1].set_xlabel("Problem Size", fontsize=25, labelpad=5)
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=len(labels))
-    fig.tight_layout(rect=(0, 0, 1, 0.9))
+    fig.legend(
+        handles,
+        labels,
+        loc="upper center",
+        ncol=len(labels),
+        fontsize=25,
+        markerscale=1.2,
+        borderaxespad=0.2,
+        columnspacing=0.8,
+        handletextpad=0.4,
+    )
+    fig.tight_layout(
+        pad=0.4,
+        h_pad=0.5,
+        rect=(0.08, 0.01, 1, 1 - min(0.7 / figsize[1], 0.18)),
+    )
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output_path, dpi=400, bbox_inches="tight")
     plt.close(fig)
+
+
+def _add_metric_legend(fig, axes, plot_height: float) -> None:
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.tight_layout(rect=(0, 0, 1, plot_height / fig.get_figheight()))
+    fig.canvas.draw()
+
+    def axes_bounds():
+        return min(axis.get_position().x0 for axis in axes), max(
+            axis.get_position().x1 for axis in axes
+        )
+
+    def make_legend(columns, fontsize):
+        left, right = axes_bounds()
+        return fig.legend(
+            handles, labels, loc="upper center",
+            bbox_to_anchor=((left + right) / 2, 1 - 0.1 / fig.get_figheight()),
+            ncol=columns, fontsize=fontsize, frameon=False, borderaxespad=0,
+            handlelength=1.5, handletextpad=0.4, columnspacing=0.8,
+        )
+
+    fontsize = 40.0
+    columns = len(labels)
+    legend = make_legend(columns, fontsize)
+    fig.canvas.draw()
+    left, right = axes_bounds()
+    available_width = (right - left) * fig.bbox.width
+    legend_width = legend.get_window_extent().width
+
+    if legend_width > available_width:
+        fontsize *= 0.98 * available_width / legend_width
+        legend.remove()
+        legend = make_legend(columns, fontsize)
+        fig.canvas.draw()
+
+    legend_height = legend.get_window_extent().height / fig.dpi + 0.3
+    fig.set_size_inches(fig.get_figwidth(), plot_height + legend_height)
+    fig.tight_layout(rect=(0, 0, 1, plot_height / fig.get_figheight()))
+    left, right = axes_bounds()
+    legend.set_bbox_to_anchor(((left + right) / 2, 1 - 0.1 / fig.get_figheight()))
+    fig.canvas.draw()
+    available_width = (right - left) * fig.bbox.width
+    legend_width = legend.get_window_extent().width
+    if legend_width > available_width:
+        fontsize *= 0.98 * available_width / legend_width
+        legend.remove()
+        make_legend(columns, fontsize)
 
 
 def compare_methods_across_scenarios(
@@ -378,7 +504,13 @@ def compare_methods_across_scenarios(
     save_path: Path | None = None,
     plot_metrics: List[str] | None = None,
     metric_figsize: tuple[float, float] = (16.0, 3.0),
+    n_beta_compare: int = 3,
+    beta_figsize: tuple[float, float] | None = None,
 ) -> Path:
+    if beta_figsize is not None and (
+        len(beta_figsize) != 2 or any(not np.isfinite(value) or value <= 0 for value in beta_figsize)
+    ):
+        raise ValueError("beta_figsize must contain two positive finite dimensions")
     if methods is None:
         methods = list(SUPPORTED_METHODS)
     methods = [m.lower() for m in methods]
@@ -392,14 +524,15 @@ def compare_methods_across_scenarios(
     for scenario_dir in scenario_dirs:
         scenario_data = load_scenario_data(scenario_dir)
         method_solutions: Dict[str, Dict[str, Any]] = {}
-        for method in methods:
+        for method in dict.fromkeys([*methods, "mep_cbf_pruned"]):
             solution_path = scenario_dir / output_filename_for_method(method)
             if not solution_path.exists():
                 continue
             with open(solution_path, "rb") as f:
                 method_solutions[method] = pickle.load(f)
         if method_solutions:
-            scenario_records.append((scenario_dir, scenario_data, method_solutions))
+            if any(method in method_solutions for method in methods):
+                scenario_records.append((scenario_dir, scenario_data, method_solutions))
 
     if not scenario_records:
         raise FileNotFoundError(
@@ -478,16 +611,12 @@ def compare_methods_across_scenarios(
                 if method in solutions
             ]
             for metric in summary_metric_names:
-                baseline_method = (
-                    "cbf"
-                    if metric in {"runtime", "normalized_mean_cost_performance"}
-                    else "seq"
-                )
+                baseline_method = "mep_cbf_pruned"
                 if metric in {
                     "runtime",
                     "pct_cost_reduction",
                     "normalized_mean_cost_performance",
-                } and baseline_method in methods:
+                }:
                     ratio_values = []
                     for _, data, solutions in records:
                         if method not in solutions or baseline_method not in solutions:
@@ -523,13 +652,6 @@ def compare_methods_across_scenarios(
                                 ratio_values.append(method_value / baseline_value)
                     values = np.asarray(ratio_values, dtype=float)
                     solved_count = int(values.size)
-                elif metric in {
-                    "runtime",
-                    "pct_cost_reduction",
-                    "normalized_mean_cost_performance",
-                }:
-                    values = np.asarray([], dtype=float)
-                    solved_count = 0
                 else:
                     values = np.asarray([metrics[metric] for metrics in metrics_by_name], dtype=float)
                     solved_count = sum(
@@ -547,7 +669,27 @@ def compare_methods_across_scenarios(
     output_dir = root_dir / "comparison_metric_plots"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    beta_runtime_summary = _beta_runtime_summary(grouped_records, group_keys, methods)
+    missing_baseline_count = sum(
+        "mep_cbf_pruned" not in solutions for _, _, solutions in scenario_records
+    )
+    if missing_baseline_count:
+        warnings.warn(
+            f"{missing_baseline_count} scenario(s) have no MEP-CBF-P baseline solutions; "
+            "their relative runtime and cost metrics are unavailable."
+        )
+    beta_plot_methods = [
+        method for method in BETA_RUNTIME_METHODS if method in methods
+    ]
+    beta_summary_methods = list(beta_plot_methods)
+    if beta_plot_methods and "mep_cbf_pruned" not in beta_summary_methods:
+        beta_summary_methods.append("mep_cbf_pruned")
+    beta_runtime_summary = (
+        _beta_runtime_summary(
+            grouped_records, group_keys, beta_summary_methods, n_beta_compare
+        )
+        if beta_plot_methods
+        else None
+    )
     summary_path = output_dir / "method_comparison_metrics_summary.json"
     summary = {
         "groups": [
@@ -570,9 +712,9 @@ def compare_methods_across_scenarios(
 
     metric_labels = {
         "makespan": "Makespan",
-        "pct_cost_reduction": "% Saved vs SEQ-SPS",
-        "normalized_mean_cost_performance": "Relative Cost (MEP-CBF=100)",
-        "runtime": "Relative Runtime (MEP-CBF=1)",
+        "pct_cost_reduction": "% Saved vs MEP-CBF-P",
+        "normalized_mean_cost_performance": "Relative Cost (MEP-CBF-P=100)",
+        "runtime": "Relative Runtime (MEP-CBF-P=1)",
         "conflict_rate": "Conflict rate",
         "mean_conflict_deficit": "Conflict deficit",
         "temporal_constraint_violation": "Temporal constraint violation",
@@ -674,17 +816,20 @@ def compare_methods_across_scenarios(
             )
             layout_rect = (0, 0, 1, 1 - legend_height / figure_height)
 
-        handles, labels = axes[0].get_legend_handles_labels()
-        fig.legend(
-            handles,
-            labels,
-            loc="upper center",
-            bbox_to_anchor=(0.5, 0.99),
-            ncol=n_columns,
-            fontsize=40,
-            frameon=False,
-        )
-        fig.tight_layout(rect=layout_rect)
+        if horizontal:
+            handles, labels = axes[0].get_legend_handles_labels()
+            fig.legend(
+                handles,
+                labels,
+                loc="upper center",
+                bbox_to_anchor=(0.5, 0.99),
+                ncol=n_columns,
+                fontsize=40,
+                frameon=False,
+            )
+            fig.tight_layout(rect=layout_rect)
+        else:
+            _add_metric_legend(fig, axes, plot_height)
         figure_path.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(figure_path, dpi=400, bbox_inches="tight")
         plt.close(fig)
@@ -698,7 +843,13 @@ def compare_methods_across_scenarios(
     if beta_runtime_summary is not None:
         beta_plot_path = output_dir / "beta_runtime_comparison.png"
         _plot_beta_runtime_comparison(
-            beta_runtime_summary, x_values, beta_plot_path, method_colors, method_markers
+            beta_runtime_summary,
+            x_values,
+            beta_plot_path,
+            BETA_RUNTIME_COLORS,
+            BETA_RUNTIME_MARKERS,
+            figsize=beta_figsize,
+            methods=beta_plot_methods,
         )
         print(f"Saved per-beta elapsed-time comparison plot: {beta_plot_path}")
 
@@ -706,6 +857,88 @@ def compare_methods_across_scenarios(
 
 
 class BetaRuntimeTests(unittest.TestCase):
+    def test_metric_legend_fits_above_plot_box(self):
+        labels = [METHOD_LABELS[method] for method in SUPPORTED_METHODS]
+        for width in (6, 8, 16):
+            for count in (1, 4, len(labels)):
+                with self.subTest(width=width, methods=count):
+                    fig, axes = plt.subplots(2, 1, figsize=(width, 7.1))
+                    try:
+                        for axis in axes:
+                            axis.set_xscale("log")
+                            axis.tick_params(axis="both", labelsize=40)
+                            for index, label in enumerate(labels[:count]):
+                                axis.plot([1, 10], [index, index + 1], label=label)
+                        _add_metric_legend(fig, axes, 6)
+                        fig.canvas.draw()
+                        renderer = fig.canvas.get_renderer()
+                        legend_bounds = fig.legends[0].get_window_extent(renderer)
+                        axes_bounds = axes[0].get_window_extent(renderer)
+                        self.assertGreaterEqual(legend_bounds.x0, axes_bounds.x0 - 0.1)
+                        self.assertLessEqual(legend_bounds.x1, axes_bounds.x1 + 0.1)
+                        self.assertGreaterEqual(legend_bounds.y0, axes_bounds.y1 - 0.1)
+                        self.assertEqual(len(fig.legends[0].get_texts()), count)
+                        if count == 4:
+                            text_bounds = [
+                                text.get_window_extent(renderer)
+                                for text in fig.legends[0].get_texts()
+                            ]
+                            self.assertEqual(len({round(bounds.x0, 1) for bounds in text_bounds}), 4)
+                            self.assertEqual(len({round(bounds.y0, 1) for bounds in text_bounds}), 1)
+                    finally:
+                        plt.close(fig)
+
+    def test_beta_plot_uses_distinct_method_styles(self):
+        summary = {
+            "beta_values": [1.0],
+            "methods": {
+                method: [{"mean": [1.0], "count": [1]}]
+                for method in BETA_RUNTIME_METHODS
+            },
+        }
+
+        def capture_figure(fig, _path, **_save_options):
+            lines = fig.axes[0].lines
+            self.assertEqual(len({line.get_color() for line in lines}), 3)
+            self.assertEqual(len({line.get_marker() for line in lines}), 3)
+
+        with patch("matplotlib.figure.Figure.savefig", capture_figure):
+            _plot_beta_runtime_comparison(
+                summary, np.array([3.0]), Path("beta.png"),
+                BETA_RUNTIME_COLORS, BETA_RUNTIME_MARKERS,
+            )
+
+    def test_beta_plot_uses_linear_runtime_scale(self):
+        summary = {
+            "beta_values": [1e-6, 1.0],
+            "methods": {
+                "cbf": [
+                    {"mean": [0.0, 4.0, 9.0], "count": [1, 1, 1]},
+                    {"mean": [0.0, 0.0, 0.0], "count": [1, 1, 1]},
+                ],
+            },
+        }
+
+        def capture_figure(fig, _path, **_save_options):
+            fig.canvas.draw()
+            for axis, expected, beta in zip(
+                fig.axes, ([0.0, 4.0, 9.0], [0.0, 0.0, 0.0]), summary["beta_values"]
+            ):
+                self.assertEqual(axis.get_yscale(), "linear")
+                np.testing.assert_array_equal(axis.lines[0].get_ydata(), expected)
+                self.assertEqual(axis.get_title(), "")
+                self.assertEqual(axis.texts[0].get_text(), rf"$\beta = {beta:.2e}$")
+                self.assertIs(axis.texts[0].get_transform(), axis.transAxes)
+                self.assertEqual(axis.texts[0].get_position(), (0.02, 0.95))
+                self.assertEqual(axis.texts[0].get_horizontalalignment(), "left")
+
+        with warnings.catch_warnings(), patch("matplotlib.figure.Figure.savefig", capture_figure):
+            warnings.simplefilter("error", RuntimeWarning)
+            _plot_beta_runtime_comparison(
+                summary, np.array([3.0, 5.0, 7.0]), Path("beta.png"),
+                {"cbf": "tab:orange"}, {"cbf": "o"},
+            )
+
     def test_summary_uses_elapsed_times_and_excludes_unreached_betas(self):
         keys = [("grid", 3, 1), ("grid", 4, 1)]
         betas = np.array([1e-6, 1e-5, 1e-3, 1e-1, 1.0])
@@ -743,22 +976,82 @@ class BetaRuntimeTests(unittest.TestCase):
         self.assertEqual(result["methods"]["slsqp"][0]["count"], [0])
         self.assertEqual(result["methods"]["mep_cbf_pruned"][0]["count"], [0])
 
-    def test_beta_plot_is_rendered(self):
+    def test_count_selects_evenly_spaced_recorded_stages(self):
+        key = ("grid", 3, 1)
+        groups = {
+            key: [
+                (Path("a"), {}, {
+                    "cbf": {"b_arr": [1, 2, 3, 4, 5, 6, 7], "compute_time_per_beta": [1, 2, 3, 4, 5]},
+                }),
+            ]
+        }
+        result = _beta_runtime_summary(groups, [key], ["cbf"], 4)
+        self.assertEqual(result["beta_values"], [1, 3, 5, 7])
+        self.assertEqual(result["methods"]["cbf"][1]["mean"], [3.0])
+        self.assertEqual(result["methods"]["cbf"][3]["count"], [0])
+        single = _beta_runtime_summary(groups, [key], ["cbf"], 1)
+        self.assertEqual(single["beta_values"], [4])
+        all_stages = _beta_runtime_summary(groups, [key], ["cbf"], 7)
+        self.assertEqual(all_stages["beta_values"], [1, 2, 3, 4, 5, 6, 7])
+        with self.assertRaisesRegex(ValueError, "exceeds"):
+            _beta_runtime_summary(groups, [key], ["cbf"], 8)
+
+    def test_invalid_beta_counts_raise(self):
+        for count in (0, -1, 1.5, True):
+            with self.subTest(count=count), self.assertRaises(ValueError):
+                _beta_runtime_summary({}, [], ["cbf"], count)
+
+    def test_beta_plot_normalizes_to_mep_cbf_pruned(self):
         summary = {
-            "beta_values": [1e-6, 1e-3, 1.0],
+            "beta_values": [1e-6],
             "methods": {
-                method: [{"mean": [1.0], "count": [1]} for _ in range(3)]
-                for method in BETA_RUNTIME_METHODS
+                "cbf": [{"mean": [6.0, 12.0], "count": [1, 1]}],
+                "mep_cbf_pruned": [{"mean": [2.0, 3.0], "count": [1, 1]}],
+                "slsqp": [{"mean": [1.0, 6.0], "count": [1, 1]}],
             },
         }
         colors = {"cbf": "tab:orange", "mep_cbf_pruned": "tab:olive", "slsqp": "tab:blue"}
         markers = {"cbf": "o", "mep_cbf_pruned": "h", "slsqp": "s"}
+        plotted = []
+
+        def capture_figure(fig, _path, **_save_options):
+            plotted.append([line.get_ydata().tolist() for line in fig.axes[0].lines])
+            self.assertEqual(
+                fig._supylabel.get_text(),
+                "Relative per-beta elapsed time (MEP-CBF-P = 1)",
+            )
+            self.assertTrue(all(not axis.get_ylabel() for axis in fig.axes))
+            self.assertEqual(fig._supylabel.get_fontsize(), 20)
+            self.assertAlmostEqual(fig._supylabel.get_position()[0], 0.06)
+            self.assertEqual(fig.axes[0].get_xlabel(), "Problem Size")
+            self.assertEqual(fig.axes[0].xaxis.label.get_fontsize(), 20)
+            self.assertEqual(fig.axes[0].texts[0].get_fontsize(), 20)
+            self.assertEqual(fig.axes[0].get_xticklabels()[0].get_fontsize(), 16)
+            self.assertEqual(fig.legends[0].get_texts()[0].get_fontsize(), 18)
+            self.assertTrue(all(line.get_linewidth() == 3.0 for line in fig.axes[0].lines))
+            self.assertTrue(all(line.get_markersize() == 13 for line in fig.axes[0].lines))
+
+        with patch("matplotlib.figure.Figure.savefig", capture_figure):
+            _plot_beta_runtime_comparison(
+                summary, np.array([3.0, 5.0]), Path("beta.png"), colors, markers
+            )
+
+        self.assertEqual(plotted, [[[3.0, 4.0], [1.0, 1.0], [0.5, 2.0]]])
+        self.assertEqual(summary["methods"]["cbf"][0]["mean"], [6.0, 12.0])
+
+    def test_single_requested_beta_plots(self):
+        summary = {
+            "beta_values": [1.0],
+            "methods": {"cbf": [{"mean": [1.0], "count": [1]}]},
+        }
         with tempfile.TemporaryDirectory() as temp_dir:
-            path = Path(temp_dir) / "beta.png"
-            _plot_beta_runtime_comparison(summary, np.array([3.0]), path, colors, markers)
+            path = Path(temp_dir) / "single_beta.png"
+            _plot_beta_runtime_comparison(
+                summary, np.array([3.0]), path, {"cbf": "tab:orange"}, {"cbf": "o"}
+            )
             self.assertTrue(path.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
 
-    def test_compare_writes_beta_summary_and_three_panel_plot(self):
+    def test_compare_cli_writes_selected_vertical_beta_panels(self):
         from main import main as main_cli
         from visualize import report_comparison_tables
 
@@ -789,39 +1082,130 @@ class BetaRuntimeTests(unittest.TestCase):
             with (scenario / "scenario_data.pkl").open("wb") as file:
                 pickle.dump(data, file)
             for method in BETA_RUNTIME_METHODS:
+                method_solution = dict(solution)
+                if method == "mep_cbf_pruned":
+                    method_solution["runtime"] = 2.0
+                    method_solution["agent_schedules"] = [[0, 0, 2]]
+                    method_solution["compute_time_per_beta"] = [2.0, 4.0, 6.0]
+                elif method == "slsqp":
+                    method_solution["compute_time_per_beta"] = [3.0, 6.0, 9.0]
                 with (scenario / output_filename_for_method(method)).open("wb") as file:
-                    pickle.dump(solution, file)
+                    pickle.dump(method_solution, file)
 
             saved_plots = []
+            beta_styles = []
 
             def save_figure(fig, path, **kwargs):
+                if Path(path).name == "beta_runtime_comparison.png":
+                    beta_styles.append([
+                        [(line.get_color(), line.get_marker()) for line in axis.lines]
+                        for axis in fig.axes
+                    ])
                 saved_plots.append((
                     Path(path).name,
-                    [axis.get_title() for axis in fig.axes],
+                    [
+                        axis.texts[0].get_text()
+                        if Path(path).name == "beta_runtime_comparison.png"
+                        else axis.get_title()
+                        for axis in fig.axes
+                    ],
                     [[line.get_label() for line in axis.lines] for axis in fig.axes],
+                    [axis.get_position().bounds for axis in fig.axes],
+                    fig.get_size_inches().tolist(),
+                    [axis.get_yscale() for axis in fig.axes],
                 ))
 
             argv = [
                 "main.py", "compare", "--scenario-root", str(root),
-                "--methods", *BETA_RUNTIME_METHODS,
+                "--methods", "cbf", "mep_cbf_pruned",
                 "--metrics", "temporal_constraint_violation",
                 "--metric-figsize", "8", "3",
+                "--n_beta_compare", "2",
+                "--beta-figsize", "10", "7",
             ]
             with patch("matplotlib.figure.Figure.savefig", save_figure), patch("sys.argv", argv):
                 main_cli()
             summary_path = root / "comparison_metric_plots" / "method_comparison_metrics_summary.json"
+            self.assertFalse((summary_path.parent / "beta_runtime_comparison_table.pdf").exists())
             summary = json.loads(summary_path.read_text())
-            self.assertEqual(summary["beta_runtime"]["methods"]["cbf"][1]["mean"], [2.0])
-            beta_plots = [(titles, labels) for name, titles, labels in saved_plots if name == "beta_runtime_comparison.png"]
+            self.assertEqual(summary["beta_runtime"]["beta_values"], [1e-6, 1.0])
+            self.assertEqual(
+                list(summary["beta_runtime"]["methods"]),
+                ["cbf", "mep_cbf_pruned"],
+            )
+            self.assertEqual(summary["beta_runtime"]["methods"]["cbf"][0]["mean"], [1.0])
+            self.assertEqual(summary["methods"]["cbf"]["runtime"]["mean"], [0.5])
+            self.assertEqual(summary["methods"]["cbf"]["normalized_mean_cost_performance"]["mean"], [50.0])
+            self.assertEqual(summary["methods"]["mep_cbf_pruned"]["runtime"]["mean"], [1.0])
+            self.assertEqual(summary["methods"]["mep_cbf_pruned"]["normalized_mean_cost_performance"]["mean"], [100.0])
+            beta_plots = [
+                (titles, labels, positions, size)
+                for name, titles, labels, positions, size, _scales in saved_plots
+                if name == "beta_runtime_comparison.png"
+            ]
             self.assertEqual(len(beta_plots), 1)
-            self.assertEqual(len(beta_plots[0][0]), 3)
-            self.assertIn("0.001", beta_plots[0][0][1])
-            for labels in beta_plots[0][1]:
-                self.assertEqual(labels, ["MEP-CBF", "MEP-CBF-P", "MEP-SLSQP"])
+            self.assertEqual(beta_styles[0][0], beta_styles[0][1])
+            self.assertEqual(
+                beta_styles[0][0],
+                [(BETA_RUNTIME_COLORS[method], BETA_RUNTIME_MARKERS[method])
+                 for method in ("cbf", "mep_cbf_pruned")],
+            )
+            self.assertEqual(len(beta_plots[0][0]), 2)
+            self.assertEqual(beta_plots[0][0], [r"$\beta = 1.00e-06$", r"$\beta = 1.00e+00$"])
+            self.assertGreater(beta_plots[0][2][0][1], beta_plots[0][2][1][1])
+            self.assertEqual(beta_plots[0][3], [10.0, 7.0])
+            self.assertEqual(
+                beta_plots[0][1],
+                [["MEP-CBF", "MEP-CBF-P"], ["MEP-CBF", "MEP-CBF-P"]],
+            )
 
             table = report_comparison_tables(root, minimum_solved=1)
             self.assertIn("MEP-CBF-P", table)
             self.assertIn("temporal_constraint_violation", table)
+
+            with patch("matplotlib.figure.Figure.savefig", save_figure):
+                compare_methods_across_scenarios(
+                    root, methods=["cbf"], plot_metrics=["runtime", "temporal_constraint_violation"], metric_figsize=(8, 3)
+                )
+            metric_plots = [
+                scales for name, _, _, _, _, scales in saved_plots
+                if name in {"method_comparison_metrics.png", "method_comparison_metrics_horizontal.png"}
+                and len(scales) == 2
+            ]
+            self.assertEqual(metric_plots, [["linear", "linear"], ["linear", "linear"]])
+            summary = json.loads(summary_path.read_text())
+            self.assertEqual(list(summary["methods"]), ["cbf"])
+            self.assertEqual(summary["methods"]["cbf"]["runtime"]["mean"], [0.5])
+            self.assertEqual(summary["methods"]["cbf"]["normalized_mean_cost_performance"]["mean"], [50.0])
+            beta_plots = [
+                labels
+                for name, _titles, labels, _positions, _size, _scales in saved_plots
+                if name == "beta_runtime_comparison.png"
+            ]
+            self.assertEqual(
+                beta_plots[0],
+                [["MEP-CBF", "MEP-CBF-P"], ["MEP-CBF", "MEP-CBF-P"]],
+            )
+            for beta_labels in beta_plots[1:]:
+                self.assertEqual(
+                    beta_labels,
+                    [["MEP-CBF"] for _ in beta_labels],
+                )
+
+            (scenario / output_filename_for_method("mep_cbf_pruned")).unlink()
+            with warnings.catch_warnings(record=True) as caught, patch("matplotlib.figure.Figure.savefig", save_figure):
+                warnings.simplefilter("always")
+                compare_methods_across_scenarios(
+                    root, methods=["cbf"], plot_metrics=["runtime"], metric_figsize=(8, 3)
+                )
+            summary = json.loads(summary_path.read_text())
+            self.assertEqual(summary["methods"]["cbf"]["runtime"]["count"], [0])
+            self.assertTrue(any("baseline solutions" in str(item.message) for item in caught))
+
+    def test_invalid_beta_figsize(self):
+        for size in [(0, 4), (5, -1), (float("nan"), 3), (float("inf"), 3)]:
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, "beta_figsize"):
+                compare_methods_across_scenarios(Path("."), beta_figsize=size)
 
 if __name__ == "__main__":
     unittest.main()
