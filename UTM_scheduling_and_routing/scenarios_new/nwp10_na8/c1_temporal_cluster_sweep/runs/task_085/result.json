@@ -1,0 +1,8 @@
+{
+  "task_index": 85,
+  "scenario": "scenario_006_seed2181429",
+  "c1": 0.003359818286283781,
+  "temporal_constraint_violation": 0.00760232378794489,
+  "runtime": 67.28590416908264,
+  "solution_file": "runs/task_085/solution_cbf.pkl"
+}
